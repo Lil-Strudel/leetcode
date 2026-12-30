@@ -21,8 +21,6 @@ const usage = `lc              browse your problems
 lc new          add a problem by copying it from your browser
 lc run <which>  run one problem's cases, by number or slug`
 
-var installedRoot string
-
 func main() {
 	if err := run(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, "lc:", err)
@@ -61,10 +59,14 @@ func findRoot() (string, error) {
 			return dir, nil
 		}
 	}
-	if isRoot(installedRoot) {
-		return installedRoot, nil
+	executable, err := os.Executable()
+	if err != nil {
+		return "", err
 	}
-	return "", errors.New("can't find the leetcode repo; reinstall lc from inside it with make install")
+	if dir := filepath.Dir(executable); isRoot(dir) {
+		return dir, nil
+	}
+	return "", errors.New("can't find the leetcode repo; run lc from inside it")
 }
 
 func isRoot(dir string) bool {

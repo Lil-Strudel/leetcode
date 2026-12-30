@@ -1,7 +1,7 @@
-install:
-	go build -ldflags "-X main.installedRoot=$(CURDIR)" -o $(HOME)/.local/bin/lc .
+build:
+	go build -o lc .
 
 test:
 	go test ./...
 
-.PHONY: install test
+.PHONY: build test

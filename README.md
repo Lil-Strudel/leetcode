@@ -2,17 +2,19 @@
 
 My LeetCode solutions in TypeScript and Go, and `lc`, the terminal app I solve them with.
 
-## Install
+## Build
 
 Needs Go, Node 24 or newer, and `wl-clipboard` for clipboard support on Wayland.
 
-    make install
+    make
+
+This puts `lc` in the repo root.
 
 ## Use
 
-- `lc` browses problems. Open one and its cases rerun whenever a file is saved.
-- `lc new` adds a problem. Copy the problem page, then the code, from your browser.
-- `lc run 61` runs one problem's cases once.
+- `./lc` browses problems. Open one and its cases rerun whenever a file is saved.
+- `./lc new` adds a problem. Copy the problem page, then the code, from your browser.
+- `./lc run 61` runs one problem's cases once.
 
 `lc` makes no requests to LeetCode. Everything goes through the clipboard.
 
