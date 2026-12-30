@@ -14,6 +14,7 @@ This puts `lc` in the repo root.
 
 - `./lc` browses problems. Open one and its cases rerun whenever a file is saved.
 - `./lc new` adds a problem. Copy the problem page, then the code, from your browser.
+- `./lc import` adds many solved problems in a row. Copy a page, then its solutions, then the next page.
 - `./lc run 61` runs one problem's cases once.
 
 `lc` makes no requests to LeetCode. Everything goes through the clipboard.

@@ -1,9 +1,7 @@
 package tui
 
 import (
-	"os/exec"
 	"strings"
-	"time"
 
 	tea "charm.land/bubbletea/v2"
 
@@ -11,56 +9,28 @@ import (
 	"github.com/Lil-Strudel/leetcode/internal/report"
 )
 
-const clipboardInterval = 400 * time.Millisecond
-
-type clipboardMsg struct {
-	owner *captureScreen
-	text  string
-	err   error
-}
-
 type captureScreen struct {
 	list          *listScreen
 	capture       *problem.Capture
-	clipboard     string
-	hasBaseline   bool
-	watching      bool
+	clipboard     *clipboard
 	notice        string
 	noticeIsError bool
 }
 
 func newCapture(list *listScreen) *captureScreen {
-	return &captureScreen{list: list, capture: problem.NewCapture(), watching: true}
+	return &captureScreen{list: list, capture: problem.NewCapture(), clipboard: &clipboard{}}
 }
 
-func (s *captureScreen) start() tea.Cmd { return s.readClipboard(0) }
-
-func (s *captureScreen) readClipboard(delay time.Duration) tea.Cmd {
-	return tea.Tick(delay, func(time.Time) tea.Msg {
-		text, err := exec.Command("wl-paste", "--no-newline", "--type", "text").Output()
-		if _, exited := err.(*exec.ExitError); exited {
-			return clipboardMsg{owner: s}
-		}
-		return clipboardMsg{owner: s, text: string(text), err: err}
-	})
-}
+func (s *captureScreen) start() tea.Cmd { return s.clipboard.read(0) }
 
 func (s *captureScreen) update(msg tea.Msg) (screen, tea.Cmd) {
 	switch msg := msg.(type) {
 	case clipboardMsg:
-		if msg.owner != s {
-			return s, nil
+		copied, next := s.clipboard.receive(msg)
+		if copied != "" {
+			s.add(copied)
 		}
-		if msg.err != nil {
-			s.watching = false
-			return s, nil
-		}
-		// What was copied before this screen opened may belong to the previous problem.
-		if s.hasBaseline && msg.text != s.clipboard && msg.text != "" {
-			s.add(msg.text)
-		}
-		s.clipboard, s.hasBaseline = msg.text, true
-		return s, s.readClipboard(clipboardInterval)
+		return s, next
 	case tea.PasteMsg:
 		s.add(msg.Content)
 	case tea.KeyPressMsg:
@@ -74,7 +44,7 @@ func (s *captureScreen) press(key string) (screen, tea.Cmd) {
 	case "esc":
 		return s.list.reload(), nil
 	case "p":
-		s.add(s.clipboard)
+		s.add(s.clipboard.last)
 	case "tab":
 		s.capture.Solved = !s.capture.Solved
 	case "enter":
@@ -119,7 +89,7 @@ func (s *captureScreen) lines(width, height int) []string {
 		solved = "yes"
 	}
 	instruction := "Copy each part in your browser. This screen is watching the clipboard."
-	if !s.watching {
+	if s.clipboard.unavailable {
 		instruction = "Copy each part in your browser and paste it here."
 	}
 	lines := []string{

@@ -10,7 +10,10 @@ import (
 	"strings"
 )
 
-const goPackageLine = "package solution\n\n"
+const (
+	goPackageLine = "package solution\n\n"
+	goConstructor = "Constructor"
+)
 
 // LeetCode imports these for you, so solutions copied from it often lack the import lines.
 var importPaths = map[string]string{
@@ -109,8 +112,8 @@ func inspectGo(source string) (goShape, error) {
 			shape.usesNodes = append(shape.usesNodes, name)
 		}
 	}
-	if slices.Contains(functions, "Constructor") {
-		shape.entry, shape.isClass = "Constructor", true
+	if slices.Contains(functions, goConstructor) {
+		shape.entry, shape.isClass = goConstructor, true
 		return shape, nil
 	}
 	if len(functions) == 0 {

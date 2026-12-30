@@ -103,8 +103,8 @@ func (s *detailScreen) run(timeout time.Duration, langs ...problem.Lang) tea.Cmd
 		state.run++
 		state.running, state.stale, state.cancel = true, false, cancel
 		run, target := state.run, *s.problem
-		s.list.runs.Add(1)
 		commands = append(commands, func() tea.Msg {
+			s.list.runs.Add(1)
 			defer s.list.runs.Done()
 			return reportMsg{s, run, runner.Run(ctx, s.list.root, &target, lang, timeout)}
 		})

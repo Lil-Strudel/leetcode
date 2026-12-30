@@ -28,6 +28,7 @@ type Start int
 const (
 	StartAtList Start = iota
 	StartAtCapture
+	StartAtImport
 )
 
 func Run(ctx context.Context, root string, start Start) error {
@@ -40,8 +41,11 @@ func Run(ctx context.Context, root string, start Start) error {
 	defer list.runs.Wait()
 	defer stopRuns()
 	var first screen = list
-	if start == StartAtCapture {
+	switch start {
+	case StartAtCapture:
 		first = newCapture(list)
+	case StartAtImport:
+		first = newImport(list)
 	}
 	_, err = tea.NewProgram(model{screen: first}, tea.WithContext(ctx)).Run()
 	if errors.Is(err, tea.ErrProgramKilled) && ctx.Err() != nil {
@@ -51,8 +55,8 @@ func Run(ctx context.Context, root string, start Start) error {
 }
 
 func (m model) Init() tea.Cmd {
-	if capture, ok := m.screen.(*captureScreen); ok {
-		return capture.start()
+	if starter, ok := m.screen.(interface{ start() tea.Cmd }); ok {
+		return starter.start()
 	}
 	return nil
 }

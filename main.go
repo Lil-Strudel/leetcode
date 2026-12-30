@@ -19,6 +19,7 @@ import (
 
 const usage = `lc              browse your problems
 lc new          add a problem by copying it from your browser
+lc import       add many solved problems in a row, just by copying
 lc run <which>  run one problem's cases, by number or slug`
 
 func main() {
@@ -41,6 +42,8 @@ func run(args []string) error {
 		return tui.Run(ctx, root, tui.StartAtList)
 	case len(args) == 1 && args[0] == "new":
 		return tui.Run(ctx, root, tui.StartAtCapture)
+	case len(args) == 1 && args[0] == "import":
+		return tui.Run(ctx, root, tui.StartAtImport)
 	case len(args) == 2 && args[0] == "run":
 		return runOnce(ctx, root, args[1])
 	default:

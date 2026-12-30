@@ -24,7 +24,7 @@ var (
 )
 
 func Lines(r runner.Report) []string {
-	lines := []string{Strong.Render(r.Lang.Name()) + "  " + summary(r)}
+	lines := []string{Strong.Render(r.Lang.Name()) + "  " + Summary(r)}
 	for i, c := range r.Cases {
 		lines = append(lines, caseLines(i+1, c)...)
 	}
@@ -37,7 +37,7 @@ func Lines(r runner.Report) []string {
 	return append(lines, rawLines(r.RawOutput)...)
 }
 
-func summary(r runner.Report) string {
+func Summary(r runner.Report) string {
 	elapsed := Dim.Render("  " + r.Elapsed.Round(time.Millisecond).String())
 	switch {
 	case r.TimedOut:

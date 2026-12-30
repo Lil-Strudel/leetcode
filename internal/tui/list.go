@@ -82,6 +82,9 @@ func (s *listScreen) update(msg tea.Msg) (screen, tea.Cmd) {
 	case "n":
 		capture := newCapture(s)
 		return capture, capture.start()
+	case "i":
+		batch := newImport(s)
+		return batch, batch.start()
 	case "enter", "l":
 		return s.open()
 	}
@@ -200,5 +203,5 @@ func (s *listScreen) help() string {
 	if s.filtering {
 		return "type to filter   enter keep   esc clear"
 	}
-	return "enter open   n new   / filter   q quit"
+	return "enter open   n new   i import   / filter   q quit"
 }

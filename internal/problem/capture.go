@@ -145,8 +145,10 @@ func (c *Capture) Save(root string) (*Problem, error) {
 	if c.Difficulty != "" {
 		p.Difficulty = c.Difficulty
 	}
-	if err := writeNew(p.Path("cases.txt"), cases.Format(c.Cases)); err != nil && !errors.Is(err, os.ErrExist) {
-		return nil, err
+	if existing, _ := os.ReadFile(p.Path("cases.txt")); len(existing) == 0 {
+		if err := os.WriteFile(p.Path("cases.txt"), []byte(cases.Format(c.Cases)), 0o644); err != nil {
+			return nil, err
+		}
 	}
 	if c.Statement != "" {
 		if err := os.WriteFile(p.Path("statement.txt"), []byte(c.Statement), 0o644); err != nil {
@@ -170,6 +172,36 @@ func (c *Capture) Save(root string) (*Problem, error) {
 		}
 	}
 	return p, errors.Join(p.Save(), kept)
+}
+
+// LeetCode gives a function the same name in every language. Go classes are the exception,
+// since their entry is always Constructor.
+func (c *Capture) BelongsElsewhere(root string) bool {
+	p, err := Find(root, strconv.Itoa(c.Number))
+	if err != nil {
+		return false
+	}
+	for lang, source := range c.Sources {
+		entry, err := entryPoint(lang, source)
+		if err != nil || entry == goConstructor {
+			continue
+		}
+		for _, solution := range p.Solutions {
+			if solution.Entry != goConstructor && solution.Entry != entry {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func entryPoint(lang Lang, source string) (string, error) {
+	if lang == Go {
+		shape, err := inspectGo(source)
+		return shape.entry, err
+	}
+	entry, _, err := inspectTypeScript(source)
+	return entry, err
 }
 
 func (p *Problem) addSolution(lang Lang, source string, solved bool) error {
