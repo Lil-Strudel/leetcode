@@ -37,6 +37,7 @@ func (l Lang) FileName() string { return "solution." + string(l) }
 
 type Solution struct {
 	Entry    string `json:"entry"`
+	Then     string `json:"then,omitempty"`
 	Solved   bool   `json:"solved"`
 	SolvedOn string `json:"solvedOn,omitempty"`
 }

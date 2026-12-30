@@ -1,6 +1,10 @@
 export {}
 
 declare global {
+  namespace NodeJS {
+    type Timeout = ReturnType<typeof setTimeout>
+  }
+
   class ListNode {
     val: number
     next: ListNode | null

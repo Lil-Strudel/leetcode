@@ -383,3 +383,84 @@ func TestBrokenCodeShowsCompilerOutput(t *testing.T) {
 		}
 	}
 }
+
+const tinyURLPage = "535. Encode and Decode TinyURL\nMedium\n\nExample 1:\n\nInput: url = \"https://a.test/b\"\nOutput: \"https://a.test/b\"\n"
+
+const debouncePage = `2627. Debounce
+Medium
+
+Example 1:
+
+Input: 
+t = 50
+calls = [
+  {"t": 50, inputs: [1]},
+  {"t": 75, inputs: [2]}
+]
+Output: [{"t": 125, inputs: [2]}]
+
+Example 2:
+
+Input: 
+t = 150
+calls = [
+  {"t": 300, inputs: [3, 4]},
+  {"t": 300, inputs: [5, 6]}
+]
+Output: [{"t": 450, inputs: [5, 6]}]
+
+Example 3:
+
+Input: 
+t = 20
+calls = [
+  {"t": 0, inputs: []},
+  {"t": 10, inputs: [1]}
+]
+Output: [{"t": 30, inputs: [1]}]
+
+Example 4:
+
+Input: 
+t = 5
+calls = [
+  {"t": 0, inputs: [7]},
+  {"t": 9, inputs: [8]}
+]
+Output: [{"t": 5, inputs: [7]}, {"t": 14, inputs: [8]}]
+`
+
+func TestTypeScriptOnlyShapes(t *testing.T) {
+	t.Parallel()
+	root := copyRepo(t)
+	for _, test := range []struct {
+		name, page, right, wrong string
+		cases                    int
+	}{
+		{
+			"round trip", tinyURLPage,
+			"const urls: string[] = []\nfunction encode(url: string): string {\n    return `${urls.push(url) - 1}`\n}\nfunction decode(short: string): string {\n    return urls[Number(short)]\n}",
+			"function encode(url: string): string {\n    return url\n}\nfunction decode(short: string): string {\n    return short + '?'\n}",
+			1,
+		},
+		{
+			"timed calls", debouncePage,
+			"function debounce(fn: Function, t: number) {\n    let timer: NodeJS.Timeout\n    return (...args) => {\n        clearTimeout(timer)\n        timer = setTimeout(() => fn(...args), t)\n    }\n}",
+			"function debounce(fn: Function, t: number) {\n    return (...args) => setTimeout(() => fn(...args), t)\n}",
+			4,
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			p := save(t, root, test.page, test.right)
+			if report := Run(context.Background(), root, p, problem.TypeScript, time.Minute); report.Passed() != test.cases {
+				t.Errorf("right answer: %+v", report)
+			}
+			if err := os.WriteFile(p.Path("solution.ts"), []byte(test.wrong), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if report := Run(context.Background(), root, p, problem.TypeScript, time.Minute); report.OK() || len(report.Cases) != test.cases {
+				t.Errorf("wrong answer: %+v", report)
+			}
+		})
+	}
+}

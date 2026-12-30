@@ -24,6 +24,8 @@ type Capture struct {
 	Cases      []cases.Case
 	Sources    map[Lang]string
 	Solved     bool
+	Attempted  bool
+	Compare    judge.Mode
 }
 
 type Piece string
@@ -41,12 +43,16 @@ var (
 	titlePattern      = regexp.MustCompile(`(?m)^[ \t]*(\d{1,5})\.[ \t]+(\S.*?)[ \t]*$`)
 	difficultyPattern = regexp.MustCompile(`(?m)^[ \t]*(Easy|Medium|Hard)[ \t]*$`)
 	examplePattern    = regexp.MustCompile(`(?m)^[ \t]*Example(?:[ \t]*\d+)?[ \t]*:?[ \t]*$`)
+	attemptedPattern  = regexp.MustCompile(`(?m)^[ \t]*Attempted[ \t]*$`)
+	anyOrderPattern   = regexp.MustCompile(`(?i)\breturn\b[^.\n]*\bin any order\b`)
 	footerPattern     = regexp.MustCompile(`(?m)^[ \t]*(?:Seen this question in a real interview before\?|Accepted)`)
 	goPattern         = regexp.MustCompile(`(?m)^(?:func\s|type\s+\w+\s+struct\b|package\s+\w+\s*$)`)
 	slugSeparators    = regexp.MustCompile(`[^a-z0-9]+`)
 )
 
-func NewCapture() *Capture { return &Capture{Sources: map[Lang]string{}} }
+func NewCapture() *Capture {
+	return &Capture{Sources: map[Lang]string{}, Compare: judge.Exact}
+}
 
 func (c *Capture) Add(text string) (Piece, error) {
 	text = strings.NewReplacer("\r\n", "\n", "\u00a0", " ", "\u200b", "").Replace(text)
@@ -71,11 +77,11 @@ func (c *Capture) Add(text string) (Piece, error) {
 		return SourcePiece, nil
 	}
 	if tsFunction.MatchString(text) || tsClass.MatchString(text) {
-		_, isFilled, err := inspectTypeScript(text)
+		shape, err := inspectTypeScript(text)
 		if err != nil {
 			return NoPiece, err
 		}
-		c.addSource(TypeScript, strings.TrimSpace(text)+"\n", isFilled)
+		c.addSource(TypeScript, strings.TrimSpace(text)+"\n", shape.isFilled)
 		return SourcePiece, nil
 	}
 	if title := titlePattern.FindStringSubmatch(text); title != nil && !strings.Contains(strings.TrimSpace(text), "\n") {
@@ -98,6 +104,7 @@ func (c *Capture) addPage(text string, exampleAt int) {
 		if titles := titlePattern.FindAllStringSubmatchIndex(intro[:difficulty[0]], -1); len(titles) > 0 {
 			last := titles[len(titles)-1]
 			start = last[0]
+			c.Attempted = attemptedPattern.MatchString(intro[start:difficulty[0]])
 			c.setTitle([]string{"", intro[last[2]:last[3]], intro[last[4]:last[5]]})
 		}
 	}
@@ -107,6 +114,10 @@ func (c *Capture) addPage(text string, exampleAt int) {
 	}
 	c.Statement = strings.TrimSpace(statement) + "\n"
 	c.Cases = parseExamples(statement)
+	c.Compare = judge.Exact
+	if anyOrderPattern.MatchString(statement) {
+		c.Compare = judge.Unordered
+	}
 }
 
 func (c *Capture) setTitle(match []string) {
@@ -134,7 +145,7 @@ func (c *Capture) Save(root string) (*Problem, error) {
 	p, err := Find(root, strconv.Itoa(c.Number))
 	if err != nil {
 		p = &Problem{
-			Number: c.Number, Title: c.Title, Slug: c.Slug, Compare: judge.Exact,
+			Number: c.Number, Title: c.Title, Slug: c.Slug, Compare: c.Compare,
 			Solutions: map[Lang]*Solution{},
 			Dir:       filepath.Join(root, "problems", fmt.Sprintf("%04d-%s", c.Number, c.Slug)),
 		}
@@ -162,7 +173,7 @@ func (c *Capture) Save(root string) (*Problem, error) {
 		if !captured {
 			continue
 		}
-		err := p.addSolution(lang, source, c.Solved)
+		err := p.addSolution(lang, source, c.Solved && !c.Attempted)
 		if errors.Is(err, os.ErrExist) {
 			kept = errors.Join(kept, fmt.Errorf("kept your existing %s solution", lang.Name()))
 			continue
@@ -200,8 +211,8 @@ func entryPoint(lang Lang, source string) (string, error) {
 		shape, err := inspectGo(source)
 		return shape.entry, err
 	}
-	entry, _, err := inspectTypeScript(source)
-	return entry, err
+	shape, err := inspectTypeScript(source)
+	return shape.entry, err
 }
 
 func (p *Problem) addSolution(lang Lang, source string, solved bool) error {
@@ -215,11 +226,11 @@ func (p *Problem) addSolution(lang Lang, source string, solved bool) error {
 		solution.Entry = shape.entry
 		glue = goGlue(shape)
 	} else {
-		entry, _, err := inspectTypeScript(source)
+		shape, err := inspectTypeScript(source)
 		if err != nil {
 			return err
 		}
-		solution.Entry = entry
+		solution.Entry, solution.Then = shape.entry, shape.then
 	}
 	if err := writeNew(p.Path(lang.FileName()), source); err != nil {
 		return err
@@ -264,9 +275,11 @@ func writeNew(path, text string) error {
 }
 
 func compact(text string) string {
-	var out bytes.Buffer
-	if json.Compact(&out, []byte(text)) != nil {
-		return strings.TrimSpace(text)
+	for _, candidate := range []string{text, bareKey.ReplaceAllString(text, `$1"$2":`)} {
+		var out bytes.Buffer
+		if json.Compact(&out, []byte(candidate)) == nil {
+			return out.String()
+		}
 	}
-	return out.String()
+	return strings.TrimSpace(text)
 }

@@ -11,6 +11,7 @@ import (
 var (
 	labelPattern    = regexp.MustCompile(`^(Input|Output|Explanation|Example|Constraints|Note|Follow[- ]up)\b[^:\n]{0,20}?:?\s*(.*)$`)
 	argumentPattern = regexp.MustCompile(`^\s*[A-Za-z_]\w*\s*=\s*`)
+	bareKey         = regexp.MustCompile(`([{,]\s*)([A-Za-z_]\w*)\s*:`)
 )
 
 func parseExamples(statement string) []cases.Case {
@@ -52,7 +53,7 @@ func exampleCase(input, output []string) cases.Case {
 		return c
 	}
 	if argumentPattern.MatchString(input[0]) {
-		c.Args = splitArguments(strings.Join(input, " "))
+		c.Args = splitArguments(joinArgumentLines(input))
 	} else {
 		for _, line := range input {
 			c.Args = append(c.Args, compact(line))
@@ -64,10 +65,21 @@ func exampleCase(input, output []string) cases.Case {
 		}
 	}
 	// In-place problems print "2, nums = [1,2,_]", where only the first value is returned.
-	if want := splitTopLevel(strings.Join(output, " ")); len(want) > 0 && json.Valid([]byte(want[0])) {
-		c.Want = []string{compact(want[0])}
+	if want := compact(splitTopLevel(strings.Join(output, " "))[0]); json.Valid([]byte(want)) {
+		c.Want = []string{want}
 	}
 	return c
+}
+
+func joinArgumentLines(lines []string) string {
+	joined := lines[0]
+	for _, line := range lines[1:] {
+		if argumentPattern.MatchString(line) && !strings.HasSuffix(joined, ",") {
+			joined += ","
+		}
+		joined += " " + line
+	}
+	return joined
 }
 
 func splitArguments(text string) []string {

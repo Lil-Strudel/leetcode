@@ -1,9 +1,10 @@
 import { appendFileSync, readFileSync } from "node:fs"
 import { registerHooks } from "node:module"
+import { mock } from "node:test"
 import { pathToFileURL } from "node:url"
 
 const MAX_OUTPUT = 64 * 1024
-const [, , solutionPath, entry] = process.argv
+const [, , solutionPath, entry, then] = process.argv
 const cases = JSON.parse(readFileSync(0, "utf8"))
 const source = readFileSync(solutionPath, "utf8")
 const solutionUrl = pathToFileURL(solutionPath).href
@@ -29,7 +30,7 @@ registerHooks({
     if (url !== solutionUrl) return nextLoad(url, context)
     return {
       format: "module-typescript",
-      source: `${source}\nexport { ${entry} as __entry }\n`,
+      source: `${source}\nexport { ${entry} as __entry${then ? `, ${then} as __then` : ""} }\n`,
       shortCircuit: true,
     }
   },
@@ -135,13 +136,39 @@ function encode(value, type = "") {
 }
 
 function solveFunction(solution, args) {
-  const { params, returns } = signature(entry, false)
+  const { params } = signature(entry, false)
+  const { returns } = signature(then || entry, false)
   const values = args.map((arg, i) => decode(arg, params[i]))
   const start = process.hrtime.bigint()
-  const returned = solution(...values)
+  const result = solution(...values)
+  const returned = undo ? undo(result) : result
   const nanos = Number(process.hrtime.bigint() - start)
   const isInPlace = returns === "void" || (returns === "" && returned === undefined)
   return { got: isInPlace ? encode(values[0], params[0]) : encode(returned, returns), nanos }
+}
+
+function isTimedCalls(args) {
+  const calls = args.length === 2 && JSON.parse(args[1])
+  return Array.isArray(calls) && calls.length > 0 && calls.every((call) => call?.t !== undefined && Array.isArray(call.inputs))
+}
+
+// A zero delay still waits 1ms, so calls are scheduled from 1 for one at t = 0 to be on time.
+const CLOCK_START = 1
+
+function solveTimedCalls(solution, args) {
+  const [delay, calls] = args.map((arg) => JSON.parse(arg))
+  const lastPossibleRun = Math.max(...calls.map((call) => call.t)) + delay * calls.length
+  const got = []
+  const start = process.hrtime.bigint()
+  mock.timers.enable({ apis: ["setTimeout", "setInterval", "Date"], now: 0 })
+  try {
+    const limited = solution((...inputs) => got.push({ t: Date.now() - CLOCK_START, inputs }), delay)
+    for (const { t, inputs } of calls) setTimeout(() => limited(...inputs), t + CLOCK_START)
+    for (let now = 0; now < lastPossibleRun + CLOCK_START; now++) mock.timers.tick(1)
+  } finally {
+    mock.timers.reset()
+  }
+  return { got: JSON.stringify(got), nanos: Number(process.hrtime.bigint() - start) }
 }
 
 function solveClass(Solution, args) {
@@ -187,11 +214,11 @@ function captureOutput(run) {
   }
 }
 
-const { __entry: solution } = await import(solutionUrl)
+const { __entry: solution, __then: undo } = await import(solutionUrl)
 const isClass = /^class\s/.test(Function.prototype.toString.call(solution))
-const solve = isClass ? solveClass : solveFunction
 
 for (const args of cases) {
+  const solve = isClass ? solveClass : isTimedCalls(args) ? solveTimedCalls : solveFunction
   const result = captureOutput(() => solve(solution, args))
   appendFileSync(process.env.LC_RESULTS, JSON.stringify(result) + "\n")
 }

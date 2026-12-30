@@ -136,7 +136,7 @@ func command(ctx context.Context, root string, p *problem.Problem, lang problem.
 		return nil, err
 	}
 	cmd := exec.CommandContext(ctx, "node", "--no-warnings", filepath.Join(root, "harness", "run.mjs"),
-		p.Path(lang.FileName()), p.Solutions[lang].Entry)
+		p.Path(lang.FileName()), p.Solutions[lang].Entry, p.Solutions[lang].Then)
 	cmd.Stdin = bytes.NewReader(input)
 	return cmd, nil
 }

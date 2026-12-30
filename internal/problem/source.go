@@ -23,6 +23,9 @@ var importPaths = map[string]string{
 	"strconv": "strconv", "strings": "strings", "sync": "sync", "unicode": "unicode",
 }
 
+// These problems accept any encoding, so LeetCode only checks that the second function undoes the first.
+var roundTrips = [][2]string{{"encode", "decode"}, {"serialize", "deserialize"}}
+
 var (
 	goPackageClause = regexp.MustCompile(`(?m)^package \w+\s*\n+`)
 	tsFunction      = regexp.MustCompile(`(?m)^(?:export\s+)?(?:async\s+)?function\s*\*?\s*(\w+)|^(?:export\s+)?(?:const|let|var)\s+(\w+)\s*(?::[^=]+)?=\s*(?:async\s*)?(?:function\b|\()`)
@@ -123,27 +126,41 @@ func inspectGo(source string) (goShape, error) {
 	return shape, nil
 }
 
-func inspectTypeScript(source string) (entry string, isFilled bool, err error) {
+type tsShape struct {
+	entry    string
+	then     string
+	isFilled bool
+}
+
+func inspectTypeScript(source string) (tsShape, error) {
 	code := comments.ReplaceAllString(source, "")
-	isFilled = slices.ContainsFunc(tsBody.FindAllString(code, -1), func(body string) bool {
+	shape := tsShape{isFilled: slices.ContainsFunc(tsBody.FindAllString(code, -1), func(body string) bool {
 		return strings.TrimSpace(strings.Trim(body, "{}")) != ""
-	})
+	})}
 
 	var functions []string
 	for _, match := range tsFunction.FindAllStringSubmatch(code, -1) {
 		functions = append(functions, match[1]+match[2])
 	}
+	for _, pair := range roundTrips {
+		if slices.Contains(functions, pair[0]) && slices.Contains(functions, pair[1]) {
+			shape.entry, shape.then = pair[0], pair[1]
+			return shape, nil
+		}
+	}
 	if len(functions) > 0 {
-		return uncalled(functions, code), isFilled, nil
+		shape.entry = uncalled(functions, code)
+		return shape, nil
 	}
 	var classes []string
 	for _, match := range tsClass.FindAllStringSubmatch(code, -1) {
 		classes = append(classes, match[1])
 	}
 	if len(classes) == 0 {
-		return "", false, fmt.Errorf("no function or class found in the TypeScript code")
+		return tsShape{}, fmt.Errorf("no function or class found in the TypeScript code")
 	}
-	return uncalled(classes, code), isFilled, nil
+	shape.entry = uncalled(classes, code)
+	return shape, nil
 }
 
 // LeetCode calls the one function that no other function calls. Helpers are called by it, and
