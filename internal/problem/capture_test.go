@@ -39,10 +39,15 @@ func TestExampleParsing(t *testing.T) {
 
 func TestEmptyStubsAreNotSolved(t *testing.T) {
 	capture := NewCapture()
+	capture.Add("61. Rotate List")
 	capture.Add("/**\n * Definition\n * func (n *Node) Next() {}\n */\nfunc rotateRight(head *ListNode, k int) *ListNode {\n    \n}")
 	capture.Add("function rotateRight(head: ListNode | null, k: number): ListNode | null {\n    \n};")
-	if capture.Solved || len(capture.Sources) != 2 {
-		t.Fatalf("%+v", capture)
+	p, err := capture.Save(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.Solutions) != 2 || p.Solved(Go) || p.Solved(TypeScript) {
+		t.Fatalf("%+v", p.Solutions)
 	}
 }
 

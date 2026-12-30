@@ -60,17 +60,14 @@ func (s *importScreen) add(text string) tea.Cmd {
 	if text == "" {
 		return nil
 	}
-	copied := problem.NewCapture()
-	piece, err := copied.Add(text)
+	copied, piece, err := readCopied(text)
 	switch {
 	case err != nil:
+		if err == errNoTitle {
+			s.current = nil
+		}
 		s.fail(err.Error())
 	case piece == problem.PagePiece || piece == problem.TitlePiece:
-		if copied.Number == 0 {
-			s.current = nil
-			s.fail("That page had no title. Copy from the numbered title down.")
-			return nil
-		}
 		s.current = copied
 		s.notice, s.noticeIsError = "", false
 	case piece == problem.SourcePiece:
@@ -84,7 +81,7 @@ func (s *importScreen) save(copied *problem.Capture) tea.Cmd {
 		s.fail("Copy the problem page first, then the code.")
 		return nil
 	}
-	s.current.Sources, s.current.Solved = copied.Sources, copied.Solved
+	s.current.Sources = copied.Sources
 	if s.current.BelongsElsewhere(s.list.root) {
 		s.fail("Not saved: that code looks like a different problem. Copy its page first.")
 		return nil

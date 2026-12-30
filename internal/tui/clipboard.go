@@ -1,13 +1,18 @@
 package tui
 
 import (
+	"errors"
 	"os/exec"
 	"time"
 
 	tea "charm.land/bubbletea/v2"
+
+	"github.com/Lil-Strudel/leetcode/internal/problem"
 )
 
 const clipboardInterval = 400 * time.Millisecond
+
+var errNoTitle = errors.New("that page had no title; copy from the numbered title down")
 
 type clipboardMsg struct {
 	owner *clipboard
@@ -45,4 +50,13 @@ func (c *clipboard) receive(msg clipboardMsg) (copied string, next tea.Cmd) {
 	}
 	c.last, c.hasBaseline = msg.text, true
 	return copied, c.read(clipboardInterval)
+}
+
+func readCopied(text string) (*problem.Capture, problem.Piece, error) {
+	copied := problem.NewCapture()
+	piece, err := copied.Add(text)
+	if piece == problem.PagePiece && copied.Number == 0 {
+		return nil, piece, errNoTitle
+	}
+	return copied, piece, err
 }

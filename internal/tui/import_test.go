@@ -14,7 +14,8 @@ func page(title string) string {
 	return title + "\nEasy\n\nExample 1:\n\nInput: n = 1\nOutput: 1\n"
 }
 
-func TestImportingSeveralProblemsInARow(t *testing.T) {
+func emptyList(t *testing.T) *listScreen {
+	t.Helper()
 	root := t.TempDir()
 	if err := os.Mkdir(filepath.Join(root, "problems"), 0o755); err != nil {
 		t.Fatal(err)
@@ -23,6 +24,12 @@ func TestImportingSeveralProblemsInARow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	return list
+}
+
+func TestImportingSeveralProblemsInARow(t *testing.T) {
+	list := emptyList(t)
+	root := list.root
 	s := newImport(list)
 	copyText := func(text string) { s.update(clipboardMsg{owner: s.clipboard, text: text}) }
 

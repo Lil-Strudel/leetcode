@@ -23,7 +23,6 @@ type Capture struct {
 	Statement  string
 	Cases      []cases.Case
 	Sources    map[Lang]string
-	Solved     bool
 	Attempted  bool
 	Compare    judge.Mode
 }
@@ -69,19 +68,17 @@ func (c *Capture) Add(text string) (Piece, error) {
 		if err != nil {
 			return NoPiece, err
 		}
-		shape, err := inspectGo(source)
-		if err != nil {
+		if _, err := inspectGo(source); err != nil {
 			return NoPiece, err
 		}
-		c.addSource(Go, source, shape.isFilled)
+		c.Sources[Go] = source
 		return SourcePiece, nil
 	}
 	if tsFunction.MatchString(text) || tsClass.MatchString(text) {
-		shape, err := inspectTypeScript(text)
-		if err != nil {
+		if _, err := inspectTypeScript(text); err != nil {
 			return NoPiece, err
 		}
-		c.addSource(TypeScript, strings.TrimSpace(text)+"\n", shape.isFilled)
+		c.Sources[TypeScript] = strings.TrimSpace(text) + "\n"
 		return SourcePiece, nil
 	}
 	if title := titlePattern.FindStringSubmatch(text); title != nil && !strings.Contains(strings.TrimSpace(text), "\n") {
@@ -89,11 +86,6 @@ func (c *Capture) Add(text string) (Piece, error) {
 		return TitlePiece, nil
 	}
 	return NoPiece, nil
-}
-
-func (c *Capture) addSource(lang Lang, source string, isFilled bool) {
-	c.Sources[lang] = source
-	c.Solved = c.Solved || isFilled
 }
 
 func (c *Capture) addPage(text string, exampleAt int) {
@@ -173,7 +165,7 @@ func (c *Capture) Save(root string) (*Problem, error) {
 		if !captured {
 			continue
 		}
-		err := p.addSolution(lang, source, c.Solved && !c.Attempted)
+		err := p.addSolution(lang, source, c.Attempted)
 		if errors.Is(err, os.ErrExist) {
 			kept = errors.Join(kept, fmt.Errorf("kept your existing %s solution", lang.Name()))
 			continue
@@ -215,15 +207,15 @@ func entryPoint(lang Lang, source string) (string, error) {
 	return shape.entry, err
 }
 
-func (p *Problem) addSolution(lang Lang, source string, solved bool) error {
-	solution := &Solution{Solved: solved}
+func (p *Problem) addSolution(lang Lang, source string, attempted bool) error {
+	solution := &Solution{}
 	glue := map[string]string{}
 	if lang == Go {
 		shape, err := inspectGo(source)
 		if err != nil {
 			return err
 		}
-		solution.Entry = shape.entry
+		solution.Entry, solution.Solved = shape.entry, shape.isFilled && !attempted
 		glue = goGlue(shape)
 	} else {
 		shape, err := inspectTypeScript(source)
@@ -231,6 +223,7 @@ func (p *Problem) addSolution(lang Lang, source string, solved bool) error {
 			return err
 		}
 		solution.Entry, solution.Then = shape.entry, shape.then
+		solution.Solved = shape.isFilled && !attempted
 	}
 	if err := writeNew(p.Path(lang.FileName()), source); err != nil {
 		return err

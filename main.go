@@ -18,7 +18,7 @@ import (
 )
 
 const usage = `lc              browse your problems
-lc new          add a problem by copying it from your browser
+lc new          add a problem by copying its page, then picking TypeScript, Go or both
 lc import       add many solved problems in a row, just by copying
 lc run <which>  run one problem's cases, by number or slug`
 
