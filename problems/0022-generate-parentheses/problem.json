@@ -1,0 +1,14 @@
+{
+  "number": 22,
+  "title": "Generate Parentheses",
+  "slug": "generate-parentheses",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "generateParenthesis",
+      "solved": false
+    }
+  }
+}
