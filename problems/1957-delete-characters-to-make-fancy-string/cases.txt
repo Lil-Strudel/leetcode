@@ -1,0 +1,8 @@
+"leeetcode"
+=> "leetcode"
+
+"aaabaaaa"
+=> "aabaa"
+
+"aab"
+=> "aab"

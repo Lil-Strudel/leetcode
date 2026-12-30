@@ -1,0 +1,14 @@
+{
+  "number": 61,
+  "title": "Rotate List",
+  "slug": "rotate-list",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "rotateRight",
+      "solved": true
+    }
+  }
+}

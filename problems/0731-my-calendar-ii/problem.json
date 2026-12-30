@@ -1,0 +1,14 @@
+{
+  "number": 731,
+  "title": "My Calendar II",
+  "slug": "my-calendar-ii",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "MyCalendarTwo",
+      "solved": true
+    }
+  }
+}

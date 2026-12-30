@@ -1,0 +1,14 @@
+{
+  "number": 1957,
+  "title": "Delete Characters to Make Fancy String",
+  "slug": "delete-characters-to-make-fancy-string",
+  "difficulty": "Easy",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "makeFancyString",
+      "solved": true
+    }
+  }
+}

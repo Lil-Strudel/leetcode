@@ -1,0 +1,18 @@
+{
+  "number": 726,
+  "title": "Number of Atoms",
+  "slug": "number-of-atoms",
+  "difficulty": "Hard",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "go": {
+      "entry": "countOfAtoms",
+      "solved": true
+    },
+    "ts": {
+      "entry": "countOfAtoms",
+      "solved": true
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "number": 93,
+  "title": "Restore IP Addresses",
+  "slug": "restore-ip-addresses",
+  "difficulty": "Medium",
+  "compare": "unordered",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "restoreIpAddresses",
+      "solved": true
+    }
+  }
+}

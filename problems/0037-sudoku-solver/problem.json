@@ -1,0 +1,14 @@
+{
+  "number": 37,
+  "title": "Sudoku Solver",
+  "slug": "sudoku-solver",
+  "difficulty": "Hard",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "go": {
+      "entry": "solveSudoku",
+      "solved": true
+    }
+  }
+}

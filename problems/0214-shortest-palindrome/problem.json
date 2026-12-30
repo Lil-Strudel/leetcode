@@ -1,0 +1,14 @@
+{
+  "number": 214,
+  "title": "Shortest Palindrome",
+  "slug": "shortest-palindrome",
+  "difficulty": "Hard",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "shortestPalindrome",
+      "solved": true
+    }
+  }
+}

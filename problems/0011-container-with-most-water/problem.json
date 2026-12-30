@@ -1,0 +1,14 @@
+{
+  "number": 11,
+  "title": "Container With Most Water",
+  "slug": "container-with-most-water",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "go": {
+      "entry": "maxArea",
+      "solved": true
+    }
+  }
+}

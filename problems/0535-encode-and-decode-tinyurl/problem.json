@@ -1,0 +1,15 @@
+{
+  "number": 535,
+  "title": "Encode and Decode TinyURL",
+  "slug": "encode-and-decode-tinyurl",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "encode",
+      "then": "decode",
+      "solved": true
+    }
+  }
+}

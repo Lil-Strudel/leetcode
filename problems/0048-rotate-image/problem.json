@@ -1,0 +1,18 @@
+{
+  "number": 48,
+  "title": "Rotate Image",
+  "slug": "rotate-image",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "go": {
+      "entry": "rotate",
+      "solved": true
+    },
+    "ts": {
+      "entry": "rotate",
+      "solved": true
+    }
+  }
+}

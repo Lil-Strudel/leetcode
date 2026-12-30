@@ -1,0 +1,14 @@
+{
+  "number": 41,
+  "title": "First Missing Positive",
+  "slug": "first-missing-positive",
+  "difficulty": "Hard",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "go": {
+      "entry": "firstMissingPositive",
+      "solved": false
+    }
+  }
+}

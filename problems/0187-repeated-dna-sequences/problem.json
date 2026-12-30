@@ -1,0 +1,14 @@
+{
+  "number": 187,
+  "title": "Repeated DNA Sequences",
+  "slug": "repeated-dna-sequences",
+  "difficulty": "Medium",
+  "compare": "unordered",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "findRepeatedDnaSequences",
+      "solved": true
+    }
+  }
+}

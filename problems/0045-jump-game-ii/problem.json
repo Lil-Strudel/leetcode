@@ -1,0 +1,14 @@
+{
+  "number": 45,
+  "title": "Jump Game II",
+  "slug": "jump-game-ii",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "jump",
+      "solved": true
+    }
+  }
+}

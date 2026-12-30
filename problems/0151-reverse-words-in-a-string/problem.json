@@ -1,0 +1,14 @@
+{
+  "number": 151,
+  "title": "Reverse Words in a String",
+  "slug": "reverse-words-in-a-string",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "reverseWords",
+      "solved": true
+    }
+  }
+}

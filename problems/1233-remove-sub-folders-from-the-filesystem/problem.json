@@ -1,0 +1,14 @@
+{
+  "number": 1233,
+  "title": "Remove Sub-Folders from the Filesystem",
+  "slug": "remove-sub-folders-from-the-filesystem",
+  "difficulty": "Medium",
+  "compare": "unordered",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "removeSubfolders",
+      "solved": true
+    }
+  }
+}

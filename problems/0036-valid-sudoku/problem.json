@@ -1,0 +1,18 @@
+{
+  "number": 36,
+  "title": "Valid Sudoku",
+  "slug": "valid-sudoku",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "go": {
+      "entry": "isValidSudoku",
+      "solved": true
+    },
+    "ts": {
+      "entry": "isValidSudoku",
+      "solved": true
+    }
+  }
+}

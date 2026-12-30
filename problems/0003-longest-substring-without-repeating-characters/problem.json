@@ -1,0 +1,14 @@
+{
+  "number": 3,
+  "title": "Longest Substring Without Repeating Characters",
+  "slug": "longest-substring-without-repeating-characters",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "lengthOfLongestSubstring",
+      "solved": true
+    }
+  }
+}

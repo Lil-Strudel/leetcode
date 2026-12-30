@@ -1,0 +1,14 @@
+{
+  "number": 75,
+  "title": "Sort Colors",
+  "slug": "sort-colors",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "sortColors",
+      "solved": true
+    }
+  }
+}

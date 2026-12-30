@@ -1,0 +1,14 @@
+{
+  "number": 1614,
+  "title": "Maximum Nesting Depth of the Parentheses",
+  "slug": "maximum-nesting-depth-of-the-parentheses",
+  "difficulty": "Easy",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "go": {
+      "entry": "maxDepth",
+      "solved": true
+    }
+  }
+}

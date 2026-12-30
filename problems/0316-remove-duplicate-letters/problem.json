@@ -1,0 +1,14 @@
+{
+  "number": 316,
+  "title": "Remove Duplicate Letters",
+  "slug": "remove-duplicate-letters",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "removeDuplicateLetters",
+      "solved": true
+    }
+  }
+}

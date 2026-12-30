@@ -1,0 +1,14 @@
+{
+  "number": 2396,
+  "title": "Strictly Palindromic Number",
+  "slug": "strictly-palindromic-number",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "isStrictlyPalindromic",
+      "solved": true
+    }
+  }
+}

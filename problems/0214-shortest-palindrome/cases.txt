@@ -1,0 +1,5 @@
+"aacecaaa"
+=> "aaacecaaa"
+
+"abcd"
+=> "dcbabcd"

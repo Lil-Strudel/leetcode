@@ -1,0 +1,14 @@
+{
+  "number": 6,
+  "title": "Zigzag Conversion",
+  "slug": "zigzag-conversion",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "convert",
+      "solved": true
+    }
+  }
+}

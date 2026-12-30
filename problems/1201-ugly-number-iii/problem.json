@@ -1,0 +1,14 @@
+{
+  "number": 1201,
+  "title": "Ugly Number III",
+  "slug": "ugly-number-iii",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "go": {
+      "entry": "nthUglyNumber",
+      "solved": false
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "number": 2554,
+  "title": "Maximum Number of Integers to Choose From a Range I",
+  "slug": "maximum-number-of-integers-to-choose-from-a-range-i",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "maxCount",
+      "solved": true
+    }
+  }
+}
