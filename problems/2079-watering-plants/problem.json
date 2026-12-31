@@ -1,0 +1,14 @@
+{
+  "number": 2079,
+  "title": "Watering Plants",
+  "slug": "watering-plants",
+  "difficulty": "Medium",
+  "compare": "exact",
+  "manual": false,
+  "solutions": {
+    "ts": {
+      "entry": "wateringPlants",
+      "solved": false
+    }
+  }
+}
